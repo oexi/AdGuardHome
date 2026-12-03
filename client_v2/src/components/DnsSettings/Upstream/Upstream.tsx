@@ -6,6 +6,10 @@ import intl from 'panel/common/intl';
 import { dnsConfigState, togglePrivatePtrResolvers } from 'panel/stores/dnsConfig';
 import { addWarningToast } from 'panel/stores/toasts';
 import { settingsState, testUpstreamWithFormValues } from 'panel/stores/settings';
+import {
+    toggleUpstreamSubscriptions,
+    upstreamSubscriptionsState,
+} from 'panel/stores/upstreamSubscriptions';
 import { Button } from 'panel/common/ui/Button';
 import { SettingRow } from 'panel/common/ui/SettingRow';
 import { useDialog } from 'panel/hooks/useDialog';
@@ -47,6 +51,17 @@ export const Upstream = () => {
         getUpstreamServersSummary(dnsConfigState.bootstrap_dns),
     );
     const timeoutValue = createMemo(() => getTtlSummary(dnsConfigState.upstream_timeout));
+    const subscriptionsValue = createMemo(() => {
+        const subs = upstreamSubscriptionsState.subscriptions;
+        if (!subs.length) {
+            return '';
+        }
+
+        return intl.getMessage('upstream_subscriptions_summary', {
+            enabled: subs.filter((sub) => sub.enabled).length,
+            total: subs.length,
+        });
+    });
 
     const processing = () => dnsConfigState.processingSetConfig;
 
@@ -54,6 +69,16 @@ export const Upstream = () => {
         () => dnsConfigState.use_private_ptr_resolvers,
         processing,
     );
+
+    const [subscriptionsEnabled, setSubscriptionsEnabled] = useSwitchState(
+        () => upstreamSubscriptionsState.enabled,
+        () => upstreamSubscriptionsState.processingUpdate,
+    );
+
+    const handleSubscriptionsToggle = (checked: boolean) => {
+        setSubscriptionsEnabled(checked);
+        toggleUpstreamSubscriptions();
+    };
 
     /**
      * Enabling without a single usable server cannot work — the backend rejects
@@ -108,6 +133,18 @@ export const Upstream = () => {
                 description={intl.getMessage('dns_server_addresses_desc')}
                 value={serverAddressesValue()}
                 onClick={serverAddressesDialog.openDialog}
+            />
+
+            <SettingRow
+                variant="switch-link"
+                id="upstream_subscriptions"
+                title={intl.getMessage('upstream_subscriptions')}
+                description={intl.getMessage('upstream_subscriptions_row_desc')}
+                value={subscriptionsValue()}
+                checked={subscriptionsEnabled()}
+                onChange={handleSubscriptionsToggle}
+                onClick={() => navigate(Paths.DnsUpstreamSubscriptions)}
+                divider
             />
 
             <SettingRow

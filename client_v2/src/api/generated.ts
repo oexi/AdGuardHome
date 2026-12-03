@@ -55,6 +55,12 @@ import type {
     StatsParams,
     TlsConfig,
     TlsConfigBody,
+    UpstreamSubscriptionData,
+    UpstreamSubscriptionIDRequest,
+    UpstreamSubscriptionSetRequest,
+    UpstreamSubscriptionsConfig,
+    UpstreamSubscriptionsRefreshResponse,
+    UpstreamSubscriptionsStatus,
     UpstreamsConfig,
     UpstreamsConfigResponse,
     VersionInfo,
@@ -550,6 +556,119 @@ export const dhcpResetLeases = async (options?: RequestInit): Promise<void> => {
     return customFetch<void>(getDhcpResetLeasesUrl(), {
         ...options,
         method: 'POST',
+    });
+};
+
+export const getUpstreamSubscriptionsStatusUrl = () => {
+    return `control/upstream_subscriptions/status`;
+};
+
+/**
+ * @summary Get the upstream subscriptions and their state
+ */
+export const upstreamSubscriptionsStatus = async (
+    options?: RequestInit,
+): Promise<UpstreamSubscriptionsStatus> => {
+    return customFetch<UpstreamSubscriptionsStatus>(getUpstreamSubscriptionsStatusUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getUpstreamSubscriptionsConfigUrl = () => {
+    return `control/upstream_subscriptions/config`;
+};
+
+/**
+ * @summary Set the upstream subscriptions parameters
+ */
+export const upstreamSubscriptionsConfig = async (
+    upstreamSubscriptionsConfig: UpstreamSubscriptionsConfig,
+    options?: RequestInit,
+): Promise<void> => {
+    return customFetch<void>(getUpstreamSubscriptionsConfigUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(upstreamSubscriptionsConfig),
+    });
+};
+
+export const getUpstreamSubscriptionsAddUrl = () => {
+    return `control/upstream_subscriptions/add`;
+};
+
+/**
+ * @summary Add a subscription.  The list is downloaded and validated before adding.
+
+ */
+export const upstreamSubscriptionsAdd = async (
+    upstreamSubscriptionData: UpstreamSubscriptionData,
+    options?: RequestInit,
+): Promise<void> => {
+    return customFetch<void>(getUpstreamSubscriptionsAddUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(upstreamSubscriptionData),
+    });
+};
+
+export const getUpstreamSubscriptionsSetUrl = () => {
+    return `control/upstream_subscriptions/set`;
+};
+
+/**
+ * @summary Change a subscription
+ */
+export const upstreamSubscriptionsSet = async (
+    upstreamSubscriptionSetRequest: UpstreamSubscriptionSetRequest,
+    options?: RequestInit,
+): Promise<void> => {
+    return customFetch<void>(getUpstreamSubscriptionsSetUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(upstreamSubscriptionSetRequest),
+    });
+};
+
+export const getUpstreamSubscriptionsRemoveUrl = () => {
+    return `control/upstream_subscriptions/remove`;
+};
+
+/**
+ * @summary Remove a subscription
+ */
+export const upstreamSubscriptionsRemove = async (
+    upstreamSubscriptionIDRequest: UpstreamSubscriptionIDRequest,
+    options?: RequestInit,
+): Promise<void> => {
+    return customFetch<void>(getUpstreamSubscriptionsRemoveUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(upstreamSubscriptionIDRequest),
+    });
+};
+
+export const getUpstreamSubscriptionsRefreshUrl = () => {
+    return `control/upstream_subscriptions/refresh`;
+};
+
+/**
+ * @summary Update the enabled subscriptions, or only the one with the given id, regardless of the update interval.
+
+ */
+export const upstreamSubscriptionsRefresh = async (
+    upstreamSubscriptionIDRequest?: UpstreamSubscriptionIDRequest,
+    options?: RequestInit,
+): Promise<UpstreamSubscriptionsRefreshResponse> => {
+    return customFetch<UpstreamSubscriptionsRefreshResponse>(getUpstreamSubscriptionsRefreshUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(upstreamSubscriptionIDRequest),
     });
 };
 
