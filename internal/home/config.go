@@ -22,6 +22,7 @@ import (
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering"
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering/rulelist"
 	"github.com/AdguardTeam/AdGuardHome/internal/schedule"
+	"github.com/AdguardTeam/AdGuardHome/internal/upstreamsub"
 	"github.com/AdguardTeam/dnsproxy/proxy"
 	"github.com/AdguardTeam/golibs/errors"
 	"github.com/AdguardTeam/golibs/logutil/slogutil"
@@ -119,6 +120,10 @@ type configuration struct {
 
 	// Filtering is a block with DNS filtering configuration settings.
 	Filtering *filtering.Config `yaml:"filtering"`
+
+	// UpstreamSubscriptions is the configuration of the subscriptions to
+	// remote lists of upstream DNS servers.
+	UpstreamSubscriptions *upstreamsub.Config `yaml:"upstream_subscriptions"`
 
 	// Clients is a block with persistent clients configuration settings.
 	Clients *configmgr.ClientsConfig `yaml:"clients"`
@@ -356,6 +361,11 @@ var config = &configuration{
 
 		ParentalBlockHost:     defaultParentalBlockHost,
 		SafeBrowsingBlockHost: defaultSafeBrowsingBlockHost,
+	},
+	UpstreamSubscriptions: &upstreamsub.Config{
+		Subscriptions:       []*upstreamsub.Subscription{},
+		UpdateIntervalHours: upstreamsub.DefaultUpdateIntervalHours,
+		Enabled:             true,
 	},
 	DHCP: &configmgr.DHCPConfig{
 		Conf4: &configmgr.DHCPv4Config{
@@ -670,6 +680,14 @@ func readConfigFile(
 	return os.ReadFile(confPath)
 }
 
+// writeUpstreamSubsConfig writes the configuration of the upstream
+// subscriptions into c, if they're initialized.
+func writeUpstreamSubsConfig(c *configuration) {
+	if subs := globalContext.upstreamSubs; subs != nil {
+		subs.WriteDiskConfig(c.UpstreamSubscriptions)
+	}
+}
+
 // write saves configuration to the YAML file and also saves the user filter
 // contents to a file.  l must not be nil.
 func (c *configuration) write(
@@ -713,6 +731,8 @@ func (c *configuration) write(
 		config.Clients.Sources.RDNS = addrProcConf.UseRDNS
 		config.Clients.Sources.WHOIS = addrProcConf.UseWHOIS
 	}
+
+	writeUpstreamSubsConfig(c)
 
 	if globalContext.dhcpServer != nil {
 		globalContext.dhcpServer.WriteDiskConfig(config.DHCP)
